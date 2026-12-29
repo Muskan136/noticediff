@@ -172,4 +172,11 @@ def check(wid: int, x_admin_key: str = Header(None)):
     return check_watch(wid)
 
 
+@app.post("/api/check-all")
+def run_all(x_admin_key: str = Header(None)):
+    admin(x_admin_key)
+    check_all()
+    return {"ok": True}
+
+
 app.mount("/", StaticFiles(directory="static", html=True), name="static")

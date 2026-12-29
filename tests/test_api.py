@@ -15,3 +15,8 @@ def test_watch_then_detect_change(monkeypatch):
     wid = api.post("/api/watches", json=body, headers=h).json()["id"]
     assert api.post(f"/api/watches/{wid}/check", headers=h).json() == {"changes": 1}
     assert api.get("/api/data").json()["changes"][0]["important"] == 1
+
+
+def test_check_all_needs_key():
+    api = TestClient(main.app)
+    assert api.post("/api/check-all").status_code == 401
