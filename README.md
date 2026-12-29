@@ -13,10 +13,10 @@ Watches official web pages (exam, scholarship, scheme notices) and shows the old
 - Line-by-line before and after, with keyword-based "possibly important" tags
 - Optional AI summary (Groq)
 - Admin key for adding and checking pages; internal addresses are blocked
-- Interactive 3D particle orb, scroll storytelling and magnetic buttons, with reduced motion respected
+- Animated redline preview with a tilting 3D notice, with reduced motion respected
 
 ## Stack
-FastAPI, SQLAlchemy (SQLite or PostgreSQL), HTML/JavaScript, Three.js, GSAP
+FastAPI, SQLAlchemy (SQLite or PostgreSQL), HTML/JavaScript, GSAP
 
 ## Run
 ```bash
