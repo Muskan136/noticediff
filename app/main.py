@@ -12,6 +12,8 @@ from pydantic import BaseModel, Field
 from pypdf import PdfReader
 from sqlalchemy import create_engine, text
 
+from app.feed import router as feed_router
+
 url = os.getenv("DATABASE_URL") or "sqlite:///noticediff.db"
 url = re.sub(r"^postgres(ql)?://", "postgresql+psycopg://", url)
 db = create_engine(url, pool_pre_ping=True)
@@ -144,7 +146,8 @@ async def lifespan(_):
     task.cancel()
 
 
-app = FastAPI(title="NoticeDiff", lifespan=lifespan)
+app = FastAPI(title="Radar", lifespan=lifespan)
+app.include_router(feed_router)
 
 
 def admin(key):

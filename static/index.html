@@ -1,94 +1,62 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>NoticeDiff: see what changed</title>
-<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap" rel="stylesheet"><style>
-:root{--ink:#0b1220;--bg:#f3f5f8;--dim:#545e72;--blue:#2742e8;--mark:#ffdc5e;--line:#0b12201a}
-*{box-sizing:border-box;margin:0}body{background:var(--bg);color:var(--ink);font:17px/1.6 'Schibsted Grotesk',system-ui,sans-serif}
-h1,h2,h3{line-height:1.05;letter-spacing:-.035em}h1{font-size:clamp(3rem,8vw,6.8rem);font-weight:800}h2{font-size:clamp(2rem,4.5vw,3.4rem);margin-bottom:18px}p{color:var(--dim)}a{color:var(--blue)}
-.wrap{max-width:1120px;margin:auto;padding:0 24px}section{padding-block:100px}
-nav{position:fixed;z-index:5;top:14px;left:50%;translate:-50%;width:min(720px,calc(100% - 24px));display:flex;justify-content:space-between;align-items:center;padding:8px 8px 8px 20px;border-radius:99px;background:#ffffffb3;backdrop-filter:blur(16px) saturate(1.5);border:1px solid var(--line)}
-nav a{text-decoration:none;color:var(--ink);font-weight:600;font-size:.95rem}
-.btn,button{font:600 .95rem 'Schibsted Grotesk',system-ui,sans-serif;background:var(--ink);color:#fff!important;border:0;border-radius:99px;padding:12px 22px;cursor:pointer;text-decoration:none;display:inline-block}
-.hero{text-align:center;padding:170px 24px 20px;background:radial-gradient(ellipse at 50% 110%,#cdd6ff,transparent 65%)}.hero p{max-width:32em;margin:22px auto 28px;font-size:1.2rem}
-h1 span{display:inline-block}
-#story{height:260vh;position:relative}.pin{position:sticky;top:0;height:100svh;overflow:hidden}#gl{width:100%;height:100%;display:block}
-#cap{position:absolute;bottom:36px;width:100%;text-align:center;font-weight:600;padding:0 20px}
-.dark{background:var(--ink);color:#fff}.dark p{color:#b4bdd0}
-.lab{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:30px}textarea,input{font:inherit;width:100%;min-width:0;padding:14px;border-radius:12px;border:1px solid #8892a866}
-textarea{background:#ffffff0d;color:#fff;resize:vertical}#out{margin-top:14px;padding:22px;border-radius:12px;background:#fff;color:var(--ink);font-size:1.25rem}
-del{color:#b4213c;background:#fde6ea;margin-right:4px}ins{background:var(--mark);text-decoration:none;margin-right:4px}
-form{display:grid;grid-template-columns:1fr 1.5fr 1fr auto;gap:10px;background:#fff;padding:14px;border-radius:20px;box-shadow:0 30px 60px -30px #2742e866}
-#msg{min-height:1.6em;margin:12px 0 36px;font-weight:600}
-.list>article,.list>div{border-top:1px solid var(--line);padding:22px 0;overflow-wrap:anywhere}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px;white-space:pre-wrap}.old,.new{padding:14px;border-radius:12px;background:#fde6ea}.new{background:#fff3bd}
-.tag{font-size:.75rem;background:var(--mark);border-radius:99px;padding:3px 10px;margin-left:10px;letter-spacing:0}
-.bar{display:flex;gap:16px;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-top:56px}
-details{border-top:1px solid var(--line);padding:20px 0}summary{font-weight:600;font-size:1.2rem;cursor:pointer}details p{margin-top:10px}
-:focus-visible{outline:3px solid #ff8a00;outline-offset:3px}footer{padding:40px 0;border-top:1px solid var(--line)}
-@media(max-width:780px){.lab,.two,form{grid-template-columns:minmax(0,1fr)}section{padding-block:70px}nav .hide{display:none}}
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Radar: updates that matter to you</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Manrope:wght@400;600&display=swap" rel="stylesheet"><style>
+:root{--bg:#180f2b;--cream:#fff3e4;--coral:#ff6b4a;--violet:#6d4aff;--soft:#c9bfdd}
+*{box-sizing:border-box;margin:0}html{overflow-x:clip}body{background:var(--bg);color:var(--cream);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.logo{font-family:Syne,system-ui,sans-serif;line-height:1;letter-spacing:-.03em}.wrap{max-width:1140px;margin:auto;padding:0 22px}a{color:inherit}
+nav{display:flex;justify-content:space-between;padding-block:22px}.logo{font-size:1.5rem}
+h1{font-size:clamp(2.8rem,9vw,7.5rem);text-align:center;margin-top:30px}h1 span{display:inline-block}h1 em{font-style:normal;color:var(--coral)}
+.sub{text-align:center;color:var(--soft);margin:18px auto;max-width:34em}
+.scene{overflow:hidden;height:340px;perspective:1100px;display:grid;place-items:center;cursor:grab;touch-action:pan-y;user-select:none}.ring{position:relative;width:210px;height:250px;transform-style:preserve-3d}
+.face{position:absolute;inset:0;border-radius:22px;padding:22px;display:flex;flex-direction:column;justify-content:space-between;background:var(--cream);color:var(--bg);font:800 1.7rem/1.1 Syne,sans-serif;backface-visibility:hidden}
+.face:nth-child(3n+2){background:var(--coral)}.face:nth-child(3n){background:var(--violet);color:#fff}.face small{font:600 .9rem Manrope,sans-serif}
+.marquee{background:var(--coral);color:var(--bg);white-space:nowrap;overflow:hidden;font:800 2rem Syne,sans-serif;padding:14px 0;rotate:-2deg;margin:40px 0;width:100%}.marquee div{display:inline-block}
+h2{font-size:clamp(2rem,5vw,3.6rem);margin:70px 0 22px}
+.chips{display:flex;flex-wrap:wrap;gap:10px}button,input{font:600 1rem Manrope,sans-serif;border-radius:99px;border:1px solid #fff3;padding:11px 20px;background:transparent;color:var(--cream)}
+button{cursor:pointer}button[aria-pressed=true]{background:var(--cream);color:var(--bg)}input{min-width:0;flex:1 1 220px}.tools{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}
+#status{color:var(--soft);min-height:1.6em}
+#feed{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));gap:14px;margin:18px 0}
+.item{border-radius:20px;padding:22px;background:radial-gradient(400px at var(--x,50%) var(--y,-40%),#6d4aff55,#ffffff0d 60%);border:1px solid #ffffff1f;display:flex;flex-direction:column;gap:12px;overflow-wrap:anywhere}
+.item a{font-weight:600;font-size:1.1rem;text-decoration:none}.item a:hover{text-decoration:underline}.meta{color:var(--soft);font-size:.85rem}.badge{background:var(--coral);color:var(--bg);border-radius:99px;padding:2px 9px;margin-left:8px;font-weight:600}
+.item button{align-self:flex-start;padding:5px 14px;font-size:.85rem;margin-top:auto}
+:focus-visible{outline:3px solid var(--coral);outline-offset:3px}footer{padding-block:60px;color:var(--soft)}
 </style></head><body>
-<nav aria-label="Main"><a href="#">NoticeDiff</a><a class="hide" href="#try">Try it</a><a class="hide" href="#faq">Questions</a><a class="btn" href="#app">Watch a page</a></nav>
-<header class="hero"><h1><span>Know</span> <span>what</span> <span>changed.</span></h1><p>Official notices get edited quietly. NoticeDiff rereads them and shows you the exact words that moved.</p><a class="btn" href="#app">Watch your first page</a></header>
-<div id="story"><div class="pin"><canvas id="gl" role="img" aria-label="Sample notice splitting into old and new versions, last date moved from 5 to 12 January"></canvas><p id="cap">Sample notice. Scroll to compare.</p></div></div>
-<section class="dark" id="try"><div class="wrap"><h2>Try the comparison</h2><p>Edit either line. This demo runs in your browser and saves nothing.</p>
-<div class="lab"><textarea id="a" rows="3" aria-label="Old text">Submit the form by 5 January with a late fee of 500</textarea><textarea id="b" rows="3" aria-label="New text">Submit the form by 12 January with a late fee of 300</textarea></div><div id="out" aria-live="polite"></div></div></section>
-<main class="wrap"><section id="app"><h2>Watch a page</h2><form id="f">
-<input name="name" placeholder="Name, e.g. RGPV notices" aria-label="Name" required>
-<input name="url" type="url" placeholder="https://..." aria-label="Page or PDF link" required>
-<input name="key" type="password" placeholder="Admin key" aria-label="Admin key" required>
-<button>Watch</button></form><p id="msg" role="status"></p>
-<h2>Watched pages</h2><div id="watches" class="list"></div>
-<div class="bar"><h2>Changes</h2><label><input type="checkbox" id="imp" style="width:auto"> Show possibly important only</label></div><div id="changes" class="list"></div></section>
-<section id="faq"><h2>Questions</h2>
-<details><summary>What can it watch?</summary><p>Public web pages and PDFs with selectable text. Scanned PDFs and pages that need JavaScript are not supported.</p></details>
-<details><summary>How often does it check?</summary><p>On demand, and on a timer when scheduling is set up.</p></details>
-<details><summary>Should I rely on it for deadlines?</summary><p>No. Always confirm on the official page.</p></details></section></main>
-<footer><div class="wrap"><a href="https://github.com/Muskan136/noticediff">Source code on GitHub</a></div></footer>
-<script src="vendor/gsap.min.js"></script><script src="vendor/ScrollTrigger.min.js"></script><script src="vendor/lenis.min.js"></script><script src="vendor/three.min.js"></script><script>
+<nav class="wrap"><span class="logo">Radar</span><a href="watch.html">Track a specific page</a></nav>
+<header class="wrap"><h1><span>Your</span> <span>world,</span> <span><em>updated.</em></span></h1><p class="sub">Choose your fields or type any topic. No links to paste.</p></header>
+<div class="scene" id="scene" aria-hidden="true"><div class="ring" id="ring"></div></div>
+<div class="marquee" aria-hidden="true"><div id="mq">EXAMS ✦ JOBS ✦ SCHOLARSHIPS ✦ RELEASES ✦ RESEARCH ✦ SCHEMES ✦ EXAMS ✦ JOBS ✦ SCHOLARSHIPS ✦ RELEASES ✦</div></div>
+<main class="wrap"><h2>Pick your fields</h2><div class="chips" id="chips"></div>
+<form class="tools" id="add"><input id="topic" maxlength="60" placeholder="Add any topic, e.g. cyber security internship" aria-label="Add a topic"><button>Follow topic</button></form>
+<h2>Your feed</h2><div class="tools"><input id="q" type="search" placeholder="Search your feed" aria-label="Search your feed"><button id="urg" aria-pressed="false">Dates and results</button><button id="sav" aria-pressed="false">Saved</button><button id="ref">Refresh</button></div>
+<p id="status" role="status"></p><div id="feed"></div><button id="more">Show more</button></main>
+<footer class="wrap">Headlines link to their publishers. News is not an official notice, so confirm dates on the official website.</footer>
+<script src="vendor/gsap.min.js"></script><script src="vendor/lenis.min.js"></script><script>
 const $=s=>document.querySelector(s),calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const el=(t,x,c)=>{const e=document.createElement(t);if(x)e.textContent=x;if(c)e.className=c;return e};
-let data={watches:[],changes:[]};
-function draw(){
- $('#watches').replaceChildren(...data.watches.map(w=>{const c=el('div'),a=el('a',w.name),b=el('button','Check now');a.href=w.url;a.rel='noopener';
-  b.onclick=()=>{const k=$('[name=key]').value;k?send(`api/watches/${w.id}/check`,k):$('#msg').textContent='Enter the admin key first'};
-  c.append(a,el('p',w.error?'Error: '+w.error:'Last checked: '+new Date(w.checked).toLocaleString()),b);return c}));
- if(!data.watches.length)$('#watches').append(el('p','No pages yet. Add your first link above.'));
- const list=data.changes.filter(x=>!$('#imp').checked||x.important);
- $('#changes').replaceChildren(...list.map(x=>{const c=el('article'),h=el('h3',x.name),t=el('div','','two');if(x.important)h.append(el('span','Possibly important','tag'));
-  t.append(el('div','Before:\n'+(x.old||'(nothing)'),'old'),el('div','After:\n'+(x.new||'(removed)'),'new'));c.append(h,el('p',new Date(x.found).toLocaleString()));if(x.summary)c.append(el('p','AI summary: '+x.summary));c.append(t);return c}));
- if(!list.length)$('#changes').append(el('p','Nothing to show. The first check only saves a starting copy.'));
- window.ScrollTrigger&&ScrollTrigger.refresh()}
-async function load(){try{data=await(await fetch('api/data')).json();draw()}catch{$('#msg').textContent='Could not reach the server. Reload to try again.'}}
-async function send(path,key,body){$('#msg').textContent='Checking…';
- try{const r=await fetch(path,{method:'POST',headers:{'content-type':'application/json','x-admin-key':key},body:body&&JSON.stringify(body)}),j=await r.json();
- $('#msg').textContent=j.error||(!r.ok?(typeof j.detail==='string'?j.detail:'Check the form'):body?'Saved':`Done: ${j.changes} change(s)`);load()}catch{$('#msg').textContent='Request failed. Try again.'}}
-$('#f').onsubmit=e=>{e.preventDefault();const v=Object.fromEntries(new FormData(e.target));send('api/watches',v.key,{name:v.name,url:v.url})};
-$('#imp').onchange=draw;load();
-function compare(){const a=$('#a').value.slice(0,500).split(/\s+/),b=$('#b').value.slice(0,500).split(/\s+/),L=[...Array(a.length+1)].map(()=>Array(b.length+1).fill(0));
- for(let i=a.length;i--;)for(let j=b.length;j--;)L[i][j]=a[i]===b[j]?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]);
- const o=[];let i=0,j=0;while(i<a.length||j<b.length){if(a[i]===b[j]&&i<a.length){o.push(a[i]+' ');i++;j++}else if(j>=b.length||(i<a.length&&L[i+1][j]>=L[i][j+1]))o.push(el('del',a[i++]));else o.push(el('ins',b[j++]))}
- $('#out').replaceChildren(...o)}
-$('#a').oninput=$('#b').oninput=compare;compare();
-let prog=calm?1:0;
-if(!calm){gsap.registerPlugin(ScrollTrigger);
- const lenis=new Lenis({anchors:true});lenis.on('scroll',ScrollTrigger.update);gsap.ticker.add(t=>lenis.raf(t*1000));gsap.ticker.lagSmoothing(0);
- gsap.from('h1 span',{yPercent:60,opacity:0,filter:'blur(14px)',stagger:.12,duration:1.1,ease:'power3.out'});
- ScrollTrigger.create({trigger:'#story',start:'top top',end:'bottom bottom',onUpdate:s=>{prog=s.progress;$('#cap').textContent=prog<.5?'Sample notice. Scroll to compare.':'The last date moved from 5 to 12 January.'}});
- if(matchMedia('(pointer:fine)').matches)document.querySelectorAll('.btn,form button').forEach(m=>{m.onpointermove=e=>{const r=m.getBoundingClientRect();gsap.to(m,{x:(e.clientX-r.x-r.width/2)*.2,y:(e.clientY-r.y-r.height/2)*.35,duration:.3})};m.onpointerleave=()=>gsap.to(m,{x:0,y:0,duration:.6,ease:'elastic.out(1,.4)'})})}
-function sheet(label,date,col){const c=document.createElement('canvas');c.width=768;c.height=1024;const g=c.getContext('2d');
- g.fillStyle='#fff';g.fillRect(0,0,768,1024);g.strokeStyle='#c5ccdd';g.lineWidth=4;g.strokeRect(0,0,768,1024);
- g.fillStyle='#0b1220';g.font='800 54px sans-serif';g.fillText('Examination notice',60,130);g.fillRect(60,165,648,6);
- g.fillStyle='#d6dbe8';for(let i=0;i<11;i++)if(i<4||i>6)g.fillRect(60,230+i*62,i%3?648:470,18);
- g.fillStyle=col;g.fillRect(48,480,672,150);g.fillStyle='#0b1220';g.font='600 38px sans-serif';g.fillText('Last date',74,535);g.font='800 62px sans-serif';g.fillText(date,74,605);
- g.fillStyle='#545e72';g.font='600 34px sans-serif';g.fillText(label,60,970);
- return new THREE.Mesh(new THREE.PlaneGeometry(3,4),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),side:2}))}
-try{const R=new THREE.WebGLRenderer({canvas:$('#gl'),alpha:true,antialias:true}),S=new THREE.Scene(),C=new THREE.PerspectiveCamera(40,1,.1,100);
- const old=sheet('Saved copy','5 January','#fde6ea'),neu=sheet('Latest copy','12 January','#ffdc5e');S.add(old,neu);
- let x=0,y=0,p=prog;addEventListener('pointermove',e=>{x=e.clientX/innerWidth-.5;y=e.clientY/innerHeight-.5});
- function frame(){const w=$('#gl').clientWidth,h=$('#gl').clientHeight;if($('#gl').width!==Math.floor(w*R.getPixelRatio())){R.setPixelRatio(Math.min(devicePixelRatio,2));R.setSize(w,h,false)}
-  C.aspect=w/h;C.updateProjectionMatrix();C.position.z=Math.max(8,10/C.aspect);
-  p+=(prog-p)*(calm?1:.08);const k=Math.min(p*1.4,1);
-  old.position.set(-1.75*k,0,-.02);neu.position.set(1.75*k,(1-k)*-.15,.3*(1-k));
-  old.rotation.set(-y*.15,.35*k+x*.25,.08*(1-k));neu.rotation.set(-y*.15,-.35*k+x*.25,-.04*(1-k));R.render(S,C);
-  if(!calm)requestAnimationFrame(frame)}
- frame();if(calm)addEventListener('resize',frame)}catch{$('#cap').textContent='Sample: the last date moved from 5 to 12 January.'}
+const store=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch{return null}};
+let names={},on=store('fields')||['students','jobs'],topics=store('topics')||[],saved=store('saved')||[],items=[],shown=18,seq=0;
+const last=store('visit')||'';store('visit',new Date().toISOString());
+function chip(label,pressed,fn){const b=el('button',label);b.setAttribute('aria-pressed',pressed);b.onclick=fn;return b}
+function chips(){$('#chips').replaceChildren(...Object.entries(names).map(([k,v])=>chip(v,on.includes(k),()=>{on=on.includes(k)?on.filter(x=>x!==k):[...on,k];store('fields',on);chips();load()})),
+ ...topics.map(t=>chip(t+' ✕',true,()=>{topics=topics.filter(x=>x!==t);store('topics',topics);chips();load()})))}
+async function load(){const n=++seq;$('#status').textContent='Scanning sources…';
+ try{const p=new URLSearchParams({fields:on.join(',')});topics.forEach(t=>p.append('topic',t));const r=await fetch('api/feed?'+p);if(!r.ok)throw 0;const d=await r.json();if(n!==seq)return;
+ items=d.items;shown=18;draw();$('#status').textContent=`${items.length} updates from ${d.sources-d.failed} of ${d.sources} sources`}catch{if(n===seq)$('#status').textContent='Could not load updates. Press Refresh.'}}
+function draw(){const q=$('#q').value.toLowerCase(),urg=$('#urg').getAttribute('aria-pressed')==='true',sv=$('#sav').getAttribute('aria-pressed')==='true';
+ const list=(sv?saved:items).filter(i=>i.title.toLowerCase().includes(q)&&(!urg||i.urgent));
+ $('#feed').replaceChildren(...list.slice(0,shown).map(i=>{const c=el('article','','item'),m=el('div',`${i.label} · ${i.date?new Date(i.date).toLocaleDateString():'date not given'}`,'meta'),a=el('a',i.title),b=el('button');
+  if(last&&i.date>last)m.append(el('span','New','badge'));a.href=i.link;a.target='_blank';a.rel='noopener';const has=()=>saved.some(s=>s.link===i.link);b.textContent=has()?'Saved ✓':'Save';
+  b.onclick=()=>{saved=has()?saved.filter(s=>s.link!==i.link):[i,...saved];store('saved',saved);draw()};
+  c.onpointermove=e=>{const r=c.getBoundingClientRect();c.style.setProperty('--x',e.clientX-r.x+'px');c.style.setProperty('--y',e.clientY-r.y+'px')};c.append(m,a,b);return c}));
+ if(!list.length)$('#feed').append(el('p','Nothing here yet. Pick a field, add a topic or clear your filters.'));$('#more').hidden=list.length<=shown}
+$('#add').onsubmit=e=>{e.preventDefault();const t=$('#topic').value.trim();if(t&&!topics.includes(t)){topics=[...topics,t].slice(-5);store('topics',topics);chips();load()}$('#topic').value=''};
+$('#q').oninput=draw;$('#more').onclick=()=>{shown+=18;draw()};$('#ref').onclick=load;
+['#urg','#sav'].forEach(s=>$(s).onclick=e=>{e.target.setAttribute('aria-pressed',e.target.getAttribute('aria-pressed')!=='true');draw()});
+fetch('api/fields').then(r=>r.json()).then(d=>{names=d;chips();load()});
+const faces=['Exams','Jobs','Govt','Code','Research','Business','Scholar-ships','Your topic'];
+faces.forEach((f,i)=>{const d=el('div','','face');d.append(el('small','Follow'),el('span',f),el('small','Drag to spin'));d.style.transform=`rotateY(${i*45}deg) translateZ(290px)`;$('#ring').append(d)});
+let angle=0,speed=.15,px=null;const sc=$('#scene');sc.onpointerdown=e=>{px=e.clientX;sc.setPointerCapture(e.pointerId)};sc.onpointerup=sc.onpointercancel=()=>px=null;
+sc.onpointermove=e=>{if(px!==null){speed=(e.clientX-px)*.3;angle+=speed;px=e.clientX;if(calm)spin()}};
+function spin(){$('#ring').style.transform=`translateZ(-290px) rotateX(-6deg) rotateY(${angle}deg)`}spin();
+if(!calm){const lenis=new Lenis();gsap.ticker.add(t=>{lenis.raf(t*1000);if(px===null){speed+=(.15-speed)*.04;angle+=speed}spin()});
+ gsap.from('h1 span',{y:100,rotate:8,opacity:0,stagger:.12,duration:1,ease:'back.out(1.7)'});gsap.to('#mq',{xPercent:-50,duration:18,repeat:-1,ease:'none'})}
 </script></body></html>
