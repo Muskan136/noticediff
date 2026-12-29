@@ -1,15 +1,15 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Radar: updates that matter to you</title>
 <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Manrope:wght@400;600&display=swap" rel="stylesheet"><style>
 :root{--bg:#180f2b;--cream:#fff3e4;--coral:#ff6b4a;--violet:#6d4aff;--soft:#c9bfdd}
-*{box-sizing:border-box;margin:0}body{background:var(--bg);color:var(--cream);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:hidden}
+*{box-sizing:border-box;margin:0}html{overflow-x:clip}body{background:var(--bg);color:var(--cream);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
 h1,h2,.logo{font-family:Syne,system-ui,sans-serif;line-height:1;letter-spacing:-.03em}.wrap{max-width:1140px;margin:auto;padding:0 22px}a{color:inherit}
 nav{display:flex;justify-content:space-between;padding-block:22px}.logo{font-size:1.5rem}
 h1{font-size:clamp(2.8rem,9vw,7.5rem);text-align:center;margin-top:30px}h1 span{display:inline-block}h1 em{font-style:normal;color:var(--coral)}
 .sub{text-align:center;color:var(--soft);margin:18px auto;max-width:34em}
-.scene{height:340px;perspective:1100px;display:grid;place-items:center;cursor:grab;touch-action:pan-y;user-select:none}.ring{position:relative;width:210px;height:250px;transform-style:preserve-3d}
+.scene{overflow:hidden;height:340px;perspective:1100px;display:grid;place-items:center;cursor:grab;touch-action:pan-y;user-select:none}.ring{position:relative;width:210px;height:250px;transform-style:preserve-3d}
 .face{position:absolute;inset:0;border-radius:22px;padding:22px;display:flex;flex-direction:column;justify-content:space-between;background:var(--cream);color:var(--bg);font:800 1.7rem/1.1 Syne,sans-serif;backface-visibility:hidden}
 .face:nth-child(3n+2){background:var(--coral)}.face:nth-child(3n){background:var(--violet);color:#fff}.face small{font:600 .9rem Manrope,sans-serif}
-.marquee{background:var(--coral);color:var(--bg);white-space:nowrap;overflow:hidden;font:800 2rem Syne,sans-serif;padding:14px 0;rotate:-2deg;margin:40px -20px}.marquee div{display:inline-block}
+.marquee{background:var(--coral);color:var(--bg);white-space:nowrap;overflow:hidden;font:800 2rem Syne,sans-serif;padding:14px 0;rotate:-2deg;margin:40px 0;width:100%}.marquee div{display:inline-block}
 h2{font-size:clamp(2rem,5vw,3.6rem);margin:70px 0 22px}
 .chips{display:flex;flex-wrap:wrap;gap:10px}button,input{font:600 1rem Manrope,sans-serif;border-radius:99px;border:1px solid #fff3;padding:11px 20px;background:transparent;color:var(--cream)}
 button{cursor:pointer}button[aria-pressed=true]{background:var(--cream);color:var(--bg)}input{min-width:0;flex:1 1 220px}.tools{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}
