@@ -1,7 +1,7 @@
 # NoticeDiff
 Watches official web pages (exam, scholarship, scheme notices) and shows the old text beside the new.
 
-**Live link:** not deployed yet.
+**Live link:** https://noticediff.onrender.com
 
 ![Home](docs/home.png)
 ![Changes (sample data)](docs/changes.png)
