@@ -1,0 +1,52 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NoticeDiff: see what changed</title><style>
+:root{color-scheme:dark;--bg:#070914;--card:#111528cc;--text:#eef0ff;--dim:#9aa0c3;--a:#8b7bff;--b:#3ee6c4;--del:#ff8095}
+*{box-sizing:border-box;margin:0}body{background:var(--bg);color:var(--text);font:16px/1.6 system-ui,sans-serif}
+canvas{position:fixed;inset:0;z-index:-1}main{max-width:960px;margin:auto;padding:0 20px 80px}
+header{min-height:80vh;display:grid;align-content:center;gap:20px}
+h1{font-size:clamp(2.6rem,9vw,6rem);line-height:1;letter-spacing:-.04em}
+h1 span{display:inline-block;margin-right:.22em}h1 span:last-child{background:linear-gradient(90deg,var(--a),var(--b));-webkit-background-clip:text;color:transparent}
+h2{margin:48px 0 16px}p{color:var(--dim)}a{color:var(--b)}
+.card{background:var(--card);border:1px solid #ffffff1a;border-radius:18px;padding:20px;margin-bottom:14px;backdrop-filter:blur(12px);overflow-wrap:anywhere}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:12px;white-space:pre-wrap}
+.old{border-left:3px solid var(--del);padding-left:10px}.new{border-left:3px solid var(--b);padding-left:10px}
+input,button,.btn{font:inherit;border-radius:99px;padding:10px 18px;border:1px solid #ffffff30;background:#0c1020;color:var(--text)}
+button,.btn{background:linear-gradient(90deg,var(--a),var(--b));color:#070914;font-weight:700;border:0;cursor:pointer;text-decoration:none;display:inline-block;justify-self:start}
+form{display:flex;flex-wrap:wrap;gap:10px}form input{flex:1 1 200px}
+.tag{font-size:.75rem;background:#ffd36622;color:#ffd366;border-radius:99px;padding:2px 10px;margin-left:8px}
+</style></head><body><canvas id="bg" aria-hidden="true"></canvas><main>
+<header><h1><span>Rules</span><span>change.</span><span>Know.</span></h1>
+<p>NoticeDiff watches official pages and shows the old text beside the new.</p><a class="btn" href="#app">See changes</a></header>
+<section id="app"><h2>Watch a page</h2><form id="f">
+<input name="name" placeholder="Name, e.g. RGPV notices" aria-label="Name" required>
+<input name="url" type="url" placeholder="https://..." aria-label="Page link" required>
+<input name="key" type="password" placeholder="Admin key" aria-label="Admin key" required>
+<button>Watch</button></form><p id="msg" role="status"></p>
+<h2>Watched pages</h2><div id="watches"></div><h2>Changes</h2><div id="changes"></div></section></main>
+<script src="vendor/gsap.min.js"></script><script src="vendor/three.min.js"></script><script>
+const $=s=>document.querySelector(s), calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const el=(tag,txt,cls)=>{const e=document.createElement(tag);if(txt)e.textContent=txt;if(cls)e.className=cls;return e};
+async function call(path,key){const r=await fetch(path,{method:'POST',headers:{'x-admin-key':key}});const j=await r.json();$('#msg').textContent=j.error||j.detail||`Done: ${j.changes} change(s)`;load()}
+async function load(){
+ try{const d=await (await fetch('api/data')).json();
+ $('#watches').replaceChildren(...d.watches.map(w=>{const c=el('div','', 'card'),a=el('a',w.name),b=el('button','Check now');a.href=w.url;a.rel='noopener';
+  b.onclick=()=>{const k=$('[name=key]').value;k?call(`api/watches/${w.id}/check`,k):$('#msg').textContent='Enter the admin key first'};
+  c.append(a,el('p',w.error?'Error: '+w.error:'Last checked: '+new Date(w.checked).toLocaleString()),b);return c}));
+ if(!d.watches.length)$('#watches').append(el('p','No pages watched yet.'));
+ $('#changes').replaceChildren(...d.changes.map(x=>{const c=el('article','','card'),h=el('h3',x.name),t=el('div','','two');
+  if(x.important)h.append(el('span','Possibly important','tag'));
+  t.append(el('div','Before:\n'+(x.old||'(nothing)'),'old'),el('div','After:\n'+(x.new||'(removed)'),'new'));
+  c.append(h,el('p',new Date(x.found).toLocaleString()));if(x.summary)c.append(el('p','AI summary: '+x.summary));c.append(t);return c}));
+ if(!d.changes.length)$('#changes').append(el('p','No changes found yet. The first check saves a starting copy.'));
+ }catch{$('#msg').textContent='Could not reach the server. Try reloading.'}}
+$('#f').onsubmit=async e=>{e.preventDefault();const v=Object.fromEntries(new FormData(e.target));$('#msg').textContent='Checking…';
+ const r=await fetch('api/watches',{method:'POST',headers:{'content-type':'application/json','x-admin-key':v.key},body:JSON.stringify({name:v.name,url:v.url})});
+ const j=await r.json();$('#msg').textContent=j.error||(r.ok?'Saved':typeof j.detail==='string'?j.detail:'Check the form');load()};
+load();
+if(!calm)gsap.from('h1 span',{y:80,opacity:0,rotateX:-60,stagger:.15,duration:1,ease:'power4.out'});
+try{const R=new THREE.WebGLRenderer({canvas:$('#bg'),alpha:true,antialias:true}),S=new THREE.Scene(),C=new THREE.PerspectiveCamera(60,1,.1,100);C.position.z=6;
+ const m=new THREE.Mesh(new THREE.IcosahedronGeometry(2.6,3),new THREE.MeshBasicMaterial({color:0x8b7bff,wireframe:true,transparent:true,opacity:.22}));S.add(m);
+ const size=()=>{R.setPixelRatio(Math.min(devicePixelRatio,2));R.setSize(innerWidth,innerHeight);C.aspect=innerWidth/innerHeight;C.updateProjectionMatrix();R.render(S,C)};
+ let x=0,y=0;addEventListener('pointermove',e=>{x=e.clientX/innerWidth-.5;y=e.clientY/innerHeight-.5});addEventListener('resize',size);size();
+ if(!calm)(function tick(t){m.rotation.y=t/9000+x;m.rotation.x=y+scrollY/900;R.render(S,C);requestAnimationFrame(tick)})(0)}catch{}
+</script></body></html>
