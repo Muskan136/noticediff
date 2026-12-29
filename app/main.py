@@ -1,5 +1,5 @@
 """NoticeDiff: watch official pages and show what changed."""
-import asyncio, difflib, ipaddress, os, re, secrets, socket
+import asyncio, difflib, io, ipaddress, os, re, secrets, socket
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 from urllib.parse import urljoin, urlparse
@@ -9,6 +9,7 @@ from bs4 import BeautifulSoup
 from fastapi import FastAPI, Header, HTTPException
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
+from pypdf import PdfReader
 from sqlalchemy import create_engine, text
 
 url = os.getenv("DATABASE_URL") or "sqlite:///noticediff.db"
@@ -44,13 +45,16 @@ def fetch(u):
                 u = urljoin(u, r.headers["location"])
                 continue
             r.raise_for_status()
-            if "html" not in r.headers.get("content-type", ""):
-                raise ValueError("Only HTML pages are supported for now")
+            kind = r.headers.get("content-type", "")
             body = b""
             for chunk in r.iter_bytes():
                 body += chunk
                 if len(body) > 2_000_000:
                     raise ValueError("Page is too large")
+            if body.startswith(b"%PDF"):
+                return extract_pdf(body)
+            if "html" not in kind:
+                raise ValueError("Only web pages and PDFs are supported")
             return extract(body)
     raise ValueError("Too many redirects")
 
@@ -60,6 +64,14 @@ def extract(html):
     for tag in soup(["script", "style", "noscript", "nav", "footer"]):
         tag.decompose()
     lines = (" ".join(x.split()) for x in soup.get_text("\n").splitlines())
+    return "\n".join(x for x in lines if x)
+
+
+def extract_pdf(data):
+    pages = PdfReader(io.BytesIO(data)).pages
+    if len(pages) > 50:
+        raise ValueError("PDF has more than 50 pages")
+    lines = (" ".join(x.split()) for p in pages for x in (p.extract_text() or "").splitlines())
     return "\n".join(x for x in lines if x)
 
 

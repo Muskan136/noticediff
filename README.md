@@ -9,7 +9,7 @@ Watches official web pages (exam, scholarship, scheme notices) and shows the old
 *The changes screenshot uses made-up sample data.*
 
 ## Features
-- Watch HTML pages, checked on demand and on a timer while the server is awake
+- Watch HTML pages and text-based PDFs (not scanned images), checked on demand and on a timer while the server is awake
 - Line-by-line before and after, with keyword-based "possibly important" tags
 - Optional AI summary (Groq)
 - Admin key for adding and checking pages; internal addresses are blocked
@@ -30,4 +30,4 @@ New → Blueprint → select this repo. Set `ADMIN_KEY`. Set `DATABASE_URL` to a
 `GROQ_API_KEY` and `GROQ_MODEL` are optional.
 
 ## Not yet built
-User accounts, email alerts, PDF notices, pages that need JavaScript, reliable timed checks on a sleeping free server.
+User accounts, email alerts, Scanned PDFs, pages that need JavaScript, reliable timed checks on a sleeping free server.
