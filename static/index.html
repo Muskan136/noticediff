@@ -19,12 +19,23 @@ button{cursor:pointer}button[aria-pressed=true]{background:var(--cream);color:va
 .item a{font-weight:600;font-size:1.1rem;text-decoration:none}.item a:hover{text-decoration:underline}.meta{color:var(--soft);font-size:.85rem}.badge{background:var(--coral);color:var(--bg);border-radius:99px;padding:2px 9px;margin-left:8px;font-weight:600}
 .item button{align-self:flex-start;padding:5px 14px;font-size:.85rem;margin-top:auto}
 :focus-visible{outline:3px solid var(--coral);outline-offset:3px}footer{padding-block:60px;color:var(--soft)}
+dialog{margin:auto;width:min(520px,calc(100% - 24px));border:0;border-radius:26px;padding:30px;background:var(--cream);color:var(--bg)}dialog::backdrop{background:#0b0616cc;backdrop-filter:blur(8px)}
+dialog label{display:block;font-weight:600;margin:14px 0 6px}dialog input,dialog select{width:100%;color:var(--bg);border:1px solid #180f2b55;border-radius:12px;padding:11px;font:inherit;background:#fff}
+dialog fieldset{border:0;padding:0;margin-top:14px;display:flex;flex-wrap:wrap;gap:10px}dialog fieldset input{width:auto}dialog button{background:var(--coral);color:var(--bg);border:0;margin-top:20px}
+#brief{padding-left:0;list-style:none;counter-reset:b}#brief li{counter-increment:b;display:flex;gap:18px;padding:18px 0;border-top:1px solid #ffffff24;overflow-wrap:anywhere}#brief li:before{content:counter(b);font:800 2.4rem/1 Syne,sans-serif;color:var(--coral)}#brief a{font-weight:600;font-size:1.15rem;text-decoration:none}#brief p{color:var(--soft);font-size:.9rem}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}.item .row button{margin:0}#due li{margin:8px 0}
 </style></head><body>
-<nav class="wrap"><span class="logo">Radar</span><a href="watch.html">Track a specific page</a></nav>
+<nav class="wrap"><span class="logo">Radar</span><span><button id="edit">My profile</button> <a href="watch.html">Track a page</a></span></nav>
 <header class="wrap"><h1><span>Your</span> <span>world,</span> <span><em>updated.</em></span></h1><p class="sub">Choose your fields or type any topic. No links to paste.</p></header>
 <div class="scene" id="scene" aria-hidden="true"><div class="ring" id="ring"></div></div>
 <div class="marquee" aria-hidden="true"><div id="mq">EXAMS ✦ JOBS ✦ SCHOLARSHIPS ✦ RELEASES ✦ RESEARCH ✦ SCHEMES ✦ EXAMS ✦ JOBS ✦ SCHOLARSHIPS ✦ RELEASES ✦</div></div>
-<main class="wrap"><h2>Pick your fields</h2><div class="chips" id="chips"></div>
+<dialog id="ob" aria-labelledby="obh"><form method="dialog" id="obf"><h2 id="obh" style="margin:0;font-size:2rem">Tell us about you</h2>
+<label for="role">I am a</label><select id="role"><option>student</option><option>job seeker</option><option>working professional</option><option>business owner</option><option>reader</option></select>
+<label for="field">My field</label><input id="field" maxlength="60" placeholder="e.g. data science, banking, design">
+<label for="place">My state or city (optional)</label><input id="place" maxlength="30">
+<label for="lang">News language for my topics</label><select id="lang"><option value="en">English</option><option value="hi">Hindi</option></select>
+<fieldset id="wants" aria-label="What do you want"></fieldset><button>Build my brief</button></form></dialog>
+<main class="wrap"><h2>Your daily brief</h2><ol id="brief"></ol><h2>Your deadlines</h2><ul id="due"></ul><h2>Pick your fields</h2><div class="chips" id="chips"></div>
 <form class="tools" id="add"><input id="topic" maxlength="60" placeholder="Add any topic, e.g. cyber security internship" aria-label="Add a topic"><button>Follow topic</button></form>
 <h2>Your feed</h2><div class="tools"><input id="q" type="search" placeholder="Search your feed" aria-label="Search your feed"><button id="urg" aria-pressed="false">Dates and results</button><button id="sav" aria-pressed="false">Saved</button><button id="ref">Refresh</button></div>
 <p id="status" role="status"></p><div id="feed"></div><button id="more">Show more</button></main>
@@ -33,25 +44,38 @@ button{cursor:pointer}button[aria-pressed=true]{background:var(--cream);color:va
 const $=s=>document.querySelector(s),calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const el=(t,x,c)=>{const e=document.createElement(t);if(x)e.textContent=x;if(c)e.className=c;return e};
 const store=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));localStorage.setItem(k,JSON.stringify(v))}catch{return null}};
+let me=store('me'),due=store('due')||[];
 let names={},on=store('fields')||['students','jobs'],topics=store('topics')||[],saved=store('saved')||[],items=[],shown=18,seq=0;
 const last=store('visit')||'';store('visit',new Date().toISOString());
 function chip(label,pressed,fn){const b=el('button',label);b.setAttribute('aria-pressed',pressed);b.onclick=fn;return b}
 function chips(){$('#chips').replaceChildren(...Object.entries(names).map(([k,v])=>chip(v,on.includes(k),()=>{on=on.includes(k)?on.filter(x=>x!==k):[...on,k];store('fields',on);chips();load()})),
  ...topics.map(t=>chip(t+' ✕',true,()=>{topics=topics.filter(x=>x!==t);store('topics',topics);chips();load()})))}
 async function load(){const n=++seq;$('#status').textContent='Scanning sources…';
- try{const p=new URLSearchParams({fields:on.join(',')});topics.forEach(t=>p.append('topic',t));const r=await fetch('api/feed?'+p);if(!r.ok)throw 0;const d=await r.json();if(n!==seq)return;
- items=d.items;shown=18;draw();$('#status').textContent=`${items.length} updates from ${d.sources-d.failed} of ${d.sources} sources`}catch{if(n===seq)$('#status').textContent='Could not load updates. Press Refresh.'}}
+ try{const p=new URLSearchParams({fields:on.join(','),lang:me?.lang||'en'});topics.forEach(t=>p.append('topic',t));if(me?.field)p.append('topic',`${me.field} ${me.place||''}`.trim());const r=await fetch('api/feed?'+p);if(!r.ok)throw 0;const d=await r.json();if(n!==seq)return;
+ items=d.items;shown=18;draw();brief();$('#status').textContent=`${items.length} updates from ${d.sources-d.failed} of ${d.sources} sources`}catch{if(n===seq)$('#status').textContent='Could not load updates. Press Refresh.'}}
 function draw(){const q=$('#q').value.toLowerCase(),urg=$('#urg').getAttribute('aria-pressed')==='true',sv=$('#sav').getAttribute('aria-pressed')==='true';
  const list=(sv?saved:items).filter(i=>i.title.toLowerCase().includes(q)&&(!urg||i.urgent));
  $('#feed').replaceChildren(...list.slice(0,shown).map(i=>{const c=el('article','','item'),m=el('div',`${i.label} · ${i.date?new Date(i.date).toLocaleDateString():'date not given'}`,'meta'),a=el('a',i.title),b=el('button');
   if(last&&i.date>last)m.append(el('span','New','badge'));a.href=i.link;a.target='_blank';a.rel='noopener';const has=()=>saved.some(s=>s.link===i.link);b.textContent=has()?'Saved ✓':'Save';
   b.onclick=()=>{saved=has()?saved.filter(s=>s.link!==i.link):[i,...saved];store('saved',saved);draw()};
-  c.onpointermove=e=>{const r=c.getBoundingClientRect();c.style.setProperty('--x',e.clientX-r.x+'px');c.style.setProperty('--y',e.clientY-r.y+'px')};c.append(m,a,b);return c}));
+  c.onpointermove=e=>{const r=c.getBoundingClientRect();c.style.setProperty('--x',e.clientX-r.x+'px');c.style.setProperty('--y',e.clientY-r.y+'px')};const row=el('div','','row'),w=el('button','Why it matters'),rm=el('button','Remind me'),out=el('p','','meta');w.onclick=()=>why(i,out);rm.onclick=()=>remind(i);row.append(b,w,rm);c.append(m,a,out,row);return c}));
  if(!list.length)$('#feed').append(el('p','Nothing here yet. Pick a field, add a topic or clear your filters.'));$('#more').hidden=list.length<=shown}
+function score(i){const words=(me?.field||'').toLowerCase().split(/\s+/).filter(w=>w.length>2),age=(Date.now()-Date.parse(i.date||0))/864e5;return words.filter(w=>i.title.toLowerCase().includes(w)).length*4+(i.urgent?3:0)+Math.max(0,5-age)}
+function brief(){const top=[...items].sort((a,b)=>score(b)-score(a)).slice(0,5);
+ $('#brief').replaceChildren(...top.map(i=>{const li=el('li'),d=el('div'),a=el('a',i.title),out=el('p'),w=el('button','Why it matters');a.href=i.link;a.target='_blank';a.rel='noopener';
+  out.textContent=i.urgent?'Mentions a date, result or deadline. Check the source.':'Recent update in '+i.label+'.';w.onclick=()=>why(i,out);d.append(a,out,w);li.append(d);return li}))}
+async function why(i,out){out.textContent='Thinking…';try{const r=await fetch('api/why',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({link:i.link,role:me?.role||'reader',field:me?.field||'',lang:me?.lang||'en'})}),j=await r.json();out.textContent=r.ok?'AI, from the headline only: '+j.why:j.detail}catch{out.textContent='Could not get an explanation.'}}
+function remind(i){const d=prompt('Deadline date from the official source (YYYY-MM-DD)');if(!d)return;if(!/^\d{4}-\d\d-\d\d$/.test(d)||isNaN(Date.parse(d))){alert('Use the format YYYY-MM-DD');return}due=[...due,{title:i.title,date:d}].sort((a,b)=>a.date.localeCompare(b.date));store('due',due);deadlines()}
+function ics(x){const t=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Radar//EN','BEGIN:VEVENT','UID:'+Date.now()+'@radar','DTSTAMP:'+new Date().toISOString().replace(/[-:]|\.\d+/g,''),'DTSTART;VALUE=DATE:'+x.date.replace(/-/g,''),'SUMMARY:'+x.title.replace(/[\\;,]/g,' '),'BEGIN:VALARM','TRIGGER:-P1D','ACTION:DISPLAY','DESCRIPTION:Deadline tomorrow','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+ const a=el('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/calendar'}));a.download='deadline.ics';a.click()}
+function deadlines(){$('#due').replaceChildren(...due.map((x,n)=>{const li=el('li',`${x.date}: ${x.title} `),c=el('button','Add to calendar'),r=el('button','Remove');c.onclick=()=>ics(x);r.onclick=()=>{due.splice(n,1);store('due',due);deadlines()};li.append(c,r);return li}));if(!due.length)$('#due').append(el('li','None yet. Use "Remind me" on any update.'))}
+function profile(){$('#wants').replaceChildren(...Object.entries(names).map(([k,v])=>{const l=el('label'),c=el('input');c.type='checkbox';c.value=k;c.checked=on.includes(k);l.append(c,' '+v);return l}));['role','field','place','lang'].forEach(k=>{if(me?.[k])$('#'+k).value=me[k]});$('#ob').showModal()}
+$('#obf').onsubmit=()=>{me=Object.fromEntries(['role','field','place','lang'].map(k=>[k,$('#'+k).value.trim()]));on=[...document.querySelectorAll('#wants input:checked')].map(c=>c.value);store('me',me);store('fields',on);chips();load()};
+$('#edit').onclick=profile;deadlines();
 $('#add').onsubmit=e=>{e.preventDefault();const t=$('#topic').value.trim();if(t&&!topics.includes(t)){topics=[...topics,t].slice(-5);store('topics',topics);chips();load()}$('#topic').value=''};
 $('#q').oninput=draw;$('#more').onclick=()=>{shown+=18;draw()};$('#ref').onclick=load;
 ['#urg','#sav'].forEach(s=>$(s).onclick=e=>{e.target.setAttribute('aria-pressed',e.target.getAttribute('aria-pressed')!=='true');draw()});
-fetch('api/fields').then(r=>r.json()).then(d=>{names=d;chips();load()});
+fetch('api/fields').then(r=>r.json()).then(d=>{names=d;chips();load();if(!me)profile()});
 const faces=['Exams','Jobs','Govt','Code','Research','Business','Scholar-ships','Your topic'];
 faces.forEach((f,i)=>{const d=el('div','','face');d.append(el('small','Follow'),el('span',f),el('small','Drag to spin'));d.style.transform=`rotateY(${i*45}deg) translateZ(290px)`;$('#ring').append(d)});
 let angle=0,speed=.15,px=null;const sc=$('#scene');sc.onpointerdown=e=>{px=e.clientX;sc.setPointerCapture(e.pointerId)};sc.onpointerup=sc.onpointercancel=()=>px=null;

@@ -8,3 +8,11 @@ def test_parse_and_dedupe(monkeypatch):
     out = feed.feed(fields="students,jobs", topic=[])
     assert len(out["items"]) == 1 and out["items"][0]["urgent"]
     assert out["items"][0]["date"].startswith("2026-12-28")
+
+
+def test_why_rejects_unknown_links():
+    import pytest
+    from fastapi import HTTPException
+    with pytest.raises(HTTPException) as e:
+        feed.why(feed.Ask(link="https://evil.example/x"))
+    assert e.value.status_code == 404
